@@ -93,6 +93,25 @@ wake_word:
 Higher `sensitivity` wakes more easily and can false-trigger more often. Lower
 `sensitivity` reduces false wakes but may miss quiet wake phrases.
 
+List the official pretrained models included by OpenWakeWord:
+
+```bash
+cd v2
+.venv/bin/python tools/choose_wakeword.py --list
+```
+
+Set one of the official pretrained models:
+
+```bash
+cd v2
+.venv/bin/python tools/choose_wakeword.py --set hey_mycroft
+```
+
+The official pretrained choices exposed by the installed OpenWakeWord package
+are `alexa`, `hey_jarvis`, `hey_mycroft`, `hey_rhasspy`, `timer`, and
+`weather`. Other phrases must be recorded and trained into a custom ONNX model
+before they can work as wake words.
+
 ### TTS Voice
 
 Kokoro voice selection is controlled by `tts.voice`:
@@ -171,6 +190,41 @@ barge_in:
 
 Increase `barge_in.min_speech_seconds` when short noises interrupt speech.
 Decrease it when real interruptions feel sluggish.
+
+### STT CPU/GPU Provider
+
+Parakeet uses `onnx-asr`, which routes through ONNX Runtime. CPU is the default
+because the current Parakeet ONNX graph can be slower on CUDA on RTX 4050-class
+laptop GPUs due to GPU/CPU copy overhead.
+
+```yaml
+stt:
+  provider: onnx-asr
+  model_name: nemo-parakeet-tdt-0.6b-v2
+  quantization: int8
+  providers:
+    - CPUExecutionProvider
+```
+
+Leaving `providers` empty also uses CPU:
+
+```yaml
+stt:
+  providers: []
+```
+
+Try CUDA with CPU fallback after running `./install-gpu`:
+
+```yaml
+stt:
+  providers:
+    - CUDAExecutionProvider
+    - CPUExecutionProvider
+```
+
+Keep the setting that benchmarks faster on your machine. On the Fedora RTX 4050
+test host, CPU transcribed the bundled Parakeet sample in about `1.14s`; CUDA
+loaded successfully but took about `1.94s` for the same sample.
 
 ### Hotkeys
 

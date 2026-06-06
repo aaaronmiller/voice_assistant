@@ -165,11 +165,13 @@ class WakeDetector:
             return
         if not self.model_paths:
             import openwakeword
+            from openwakeword.utils import download_models
 
             for name in config.get("pretrained", ["hey_jarvis"]):
                 model_info = openwakeword.MODELS.get(str(name))
                 if not model_info:
                     raise ValueError(f"Unknown OpenWakeWord pretrained model: {name}")
+                download_models(model_names=[str(name)])
                 self.model_paths.append(model_info["model_path"].replace(".tflite", ".onnx"))
         missing = [p for p in self.model_paths if not Path(p).exists()]
         if missing:
@@ -264,6 +266,7 @@ class ParakeetSTT:
     def __init__(self, config: dict[str, Any]):
         self.model_name = str(config.get("model_name", "nemo-parakeet-tdt-0.6b-v2"))
         self.quantization = str(config.get("quantization", "int8"))
+        self.providers = [str(p) for p in config.get("providers", [])]
         self.model = None
 
     def load(self) -> None:
@@ -271,14 +274,20 @@ class ParakeetSTT:
             return
         import onnx_asr
 
-        print(f"[stt] loading {self.model_name} ({self.quantization})", flush=True)
-        self.model = onnx_asr.load_model(self.model_name, quantization=self.quantization)
+        providers = self.providers
+        if not providers:
+            providers = ["CPUExecutionProvider"]
+
+        print(f"[stt] loading {self.model_name} ({self.quantization}) providers={providers}", flush=True)
+        self.model = onnx_asr.load_model(self.model_name, quantization=self.quantization, providers=providers)
 
     def transcribe(self, wav_path: Path) -> str:
         self.load()
         assert self.model is not None
+        started = time.perf_counter()
         result = self.model.recognize(str(wav_path))
         text = result[0] if isinstance(result, list) else result
+        print(f"[timing] stt={time.perf_counter() - started:.2f}s", flush=True)
         return str(text).strip()
 
 
@@ -491,6 +500,7 @@ class LLMRouter:
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"
         try:
+            started = time.perf_counter()
             response = requests.post(
                 f"{self.base_url}/chat/completions",
                 headers=headers,
@@ -499,6 +509,7 @@ class LLMRouter:
             )
             response.raise_for_status()
             answer = str(response.json()["choices"][0]["message"]["content"]).strip()
+            print(f"[timing] backend={time.perf_counter() - started:.2f}s model={model}", flush=True)
         except Exception as exc:
             answer = f"I heard: {user_text}. {backend_error_message(exc)}"
         self._remember(user_text, answer)
@@ -617,6 +628,7 @@ class Assistant:
         return 0
 
     def _handle_turn(self) -> None:
+        turn_started = time.perf_counter()
         wav_path = self.recorder.record_turn()
         if wav_path is None:
             self.speaker.speak("I did not hear speech.", None)
@@ -637,6 +649,7 @@ class Assistant:
         answer = self.llm.respond(text)
         print(f"[assistant] {answer}", flush=True)
         interrupted = self.speaker.speak(answer, self.mic)
+        print(f"[timing] turn_total={time.perf_counter() - turn_started:.2f}s", flush=True)
         if interrupted:
             self._handle_turn()
 

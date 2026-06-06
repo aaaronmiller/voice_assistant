@@ -149,10 +149,18 @@ def configure_wake_vad_hotkeys() -> None:
     barge = config.setdefault("barge_in", {})
     hotkeys = config.setdefault("hotkeys", {})
 
-    mode = choose("Wake word mode", [("pretrained", "Official hey_jarvis"), ("custom", "Custom ONNX model"), ("disabled", "Disable wake word")])
+    mode = choose("Wake word mode", [("pretrained", "Official OpenWakeWord model"), ("custom", "Custom ONNX model"), ("disabled", "Disable wake word")])
     if mode == "pretrained":
+        run([sys.executable, "tools/choose_wakeword.py", "--list"])
+        name = prompt("Official wake word", str((wake.get("pretrained") or ["hey_jarvis"])[0]))
+        run([sys.executable, "tools/choose_wakeword.py", "--set", name])
+        config = load_config()
+        wake = config.setdefault("wake_word", {})
+        vad = config.setdefault("vad", {})
+        barge = config.setdefault("barge_in", {})
+        hotkeys = config.setdefault("hotkeys", {})
         wake["enabled"] = True
-        wake["pretrained"] = ["hey_jarvis"]
+        wake["pretrained"] = [name]
         wake["model_paths"] = []
     elif mode == "custom":
         path = prompt("Path to custom OpenWakeWord ONNX model")

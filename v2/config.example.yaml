@@ -46,6 +46,8 @@ stt:
   provider: onnx-asr
   model_name: nemo-parakeet-tdt-0.6b-v2
   quantization: int8
+  providers:
+    - CPUExecutionProvider
 
 llm:
   provider: ollama

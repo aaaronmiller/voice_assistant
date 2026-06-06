@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+source "$ROOT/env.sh"
+echo_node_export_nvidia_libs "$ROOT"
+
 echo "Echo-Node v2 checks"
 echo "==================="
 
@@ -40,6 +43,10 @@ check "arecord" command -v arecord
 check "aplay" command -v aplay
 check "espeak-ng" command -v espeak-ng
 check "Imports" .venv/bin/python -c "import numpy, yaml, requests, soundfile, onnx_asr; from openwakeword import VAD; from openwakeword.model import Model; from kokoro_onnx import Kokoro"
+check "ONNX Runtime providers" .venv/bin/python - <<'PY'
+import onnxruntime as ort
+print(ort.get_available_providers())
+PY
 check "Syntax" .venv/bin/python -m py_compile assistant_v2.py
 check "Wake + VAD initialize" .venv/bin/python - <<'PY'
 from assistant_v2 import WakeDetector, SileroVad

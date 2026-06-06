@@ -9,4 +9,7 @@ if [[ ! -x .venv/bin/python ]]; then
   exit 1
 fi
 
+source "$ROOT/env.sh"
+echo_node_export_nvidia_libs "$ROOT"
+
 exec .venv/bin/python assistant_v2.py "$@"

@@ -64,6 +64,15 @@ That installer uses Fedora packages for `pipewire-alsa`, `pipewire-pulseaudio`,
 `wireplumber`, ALSA tools, espeak-ng, and Python, then runs the same v2 tests and
 audio probes.
 
+Optional NVIDIA STT acceleration:
+
+```bash
+./install-gpu
+```
+
+This installs ONNX Runtime GPU plus CUDA 12/cuDNN runtime wheels into the venv.
+`./run.sh` automatically exports the venv NVIDIA library paths.
+
 Fedora/GNOME launch hotkey:
 
 ```bash
