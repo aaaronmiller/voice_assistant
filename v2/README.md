@@ -15,6 +15,12 @@ hardware.
 
 ## Setup
 
+Wizard:
+
+```bash
+./wizard
+```
+
 Linux/WSL already configured:
 
 ```bash

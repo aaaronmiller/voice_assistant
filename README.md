@@ -1,3 +1,11 @@
+```text
+  ______     __              _   __          __
+ / ____/____/ /_  ____      / | / /___  ____/ /__
+/ __/ / ___/ __ \/ __ \    /  |/ / __ \/ __  / _ \
+/ /___/ /__/ / / / /_/ /   / /|  / /_/ / /_/ /  __/
+/_____/\___/_/ /_/\____/   /_/ |_/\____/\__,_/\___/
+```
+
 # Echo-Node Local Voice Assistant
 
 Hands-free local voice assistant. Use `v2/` for the current best build.
@@ -10,6 +18,8 @@ Current v2 stack:
 - Local TTS through Kokoro ONNX, with espeak-ng fallback
 - Backend routing to Ollama, OpenAI-compatible servers, Hermes, or Odysseus
 - WSL2, native Windows, and Fedora install scripts
+- Terminal configuration/deployment wizard
+- GNOME and Windows launch hotkey installers
 
 The root `local_voice_assistant.py` remains as the smaller v1 MVP:
 
@@ -23,6 +33,15 @@ The original split-stack `worker/`, `gateway/`, and `frontend/` plan in `specs/`
 was not present on disk.
 
 ## Current v2 Setup
+
+Wizard:
+
+```bash
+cd v2
+./wizard
+```
+
+Manual setup:
 
 ```bash
 cd v2
@@ -54,6 +73,12 @@ cd v2
 
 See [v2/README.md](v2/README.md) and
 [v2/docs/configuration.md](v2/docs/configuration.md).
+
+Deployment notes live in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## v1 Setup
 
