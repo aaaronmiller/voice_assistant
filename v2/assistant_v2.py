@@ -59,6 +59,21 @@ def sentence_chunks(text: str, max_chars: int = 240) -> list[str]:
     return chunks
 
 
+def backend_error_message(exc: Exception) -> str:
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        status = exc.response.status_code
+        if status == 402:
+            return "The configured backend requires credits or payment for that model."
+        if status == 429:
+            return "The configured backend is rate limiting this model. Try again later or switch models."
+        if status == 401:
+            return "The configured backend rejected the API key."
+        if status == 404:
+            return "The configured backend could not find that model."
+        return f"The configured backend returned HTTP {status}."
+    return f"The configured backend did not answer: {exc}"
+
+
 @dataclass
 class AudioConfig:
     backend: str
@@ -485,7 +500,7 @@ class LLMRouter:
             response.raise_for_status()
             answer = str(response.json()["choices"][0]["message"]["content"]).strip()
         except Exception as exc:
-            answer = f"I heard: {user_text}. The configured backend did not answer: {exc}"
+            answer = f"I heard: {user_text}. {backend_error_message(exc)}"
         self._remember(user_text, answer)
         return answer
 
@@ -516,7 +531,7 @@ class LLMRouter:
             if not answer:
                 answer = "Odysseus answered, but returned an empty response."
         except Exception as exc:
-            answer = f"I heard: {user_text}. Odysseus did not answer: {exc}"
+            answer = f"I heard: {user_text}. {backend_error_message(exc)}"
         self._remember(user_text, answer)
         return answer
 
